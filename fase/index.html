@@ -25,6 +25,10 @@
     .pauta { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
     .pauta li { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--n200); background: var(--n50); font-size: 15px; }
     .pauta b { display: block; font-family: var(--titular); font-size: 22px; line-height: 1.1; margin-bottom: 2px; }
+    .caja-email { padding: 16px; border-radius: 8px; border: 2px solid var(--rojo); background: var(--n50); }
+    .caja-email h3 { color: inherit; font-size: 15px; }
+    .caja-email-txt { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+    .form-pauta { display: block; width: 100%; height: 560px; border: none; border-radius: 6px; }
     .coste { padding: 16px; border-radius: 8px; background: #fdecea; color: #8f1d17; font-size: 16px; line-height: 1.5; }
     .ayuda-lista { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.55; }
     .wa { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin-top: 18px; border-radius: 8px; background: #1fa855; color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; }
@@ -153,13 +157,15 @@
   <footer class="contenedor pie">
     <p><strong>Es orientativo.</strong> No es una dieta ni una prescripción individual. Si tienes alguna patología, medicación, estás embarazada o tienes una relación difícil con la comida, consulta con un profesional sanitario.</p>
     <p><strong>Cómo decide.</strong> Cruza la silueta que eliges con tu cintura dividida entre tu altura (la referencia de salud más usada es que sea menor de 0,5), y lo que has hecho los últimos meses. Las calorías salen de las mismas fórmulas que mi <a href="../calorias/">calculadora de calorías</a>. Ritmos: perder entre el 0,25 % y el 0,8 % del peso a la semana; volumen subiendo un 1-2 % al mes; minicut de 800-1.000 kcal menos para perder un 8-10 % del peso en 4-8 semanas.</p>
-    <p>No se guarda ni se envía ningún dato: todo se calcula en tu móvil.</p>
+    <p>Tus respuestas se calculan en tu móvil. Solo se guardan tu nombre, tu email y tu resultado si pides la pauta por email. <a href="../privacidad/">Política de privacidad</a>.</p>
   </footer>
+  <script src="https://link.msgsndr.com/js/form_embed.js"></script>
 
   <script type="module">
     import { evaluarFase } from '../js/fase.js';
 
     const WHATSAPP = '34618919126';
+    const FORM_ID = 'VJJyqlECLcmyPH9bM3mK'; // formulario GHL «Test FASE · pauta por email»
     const $ = (id) => document.getElementById(id);
     const numero = (id) => { const v = $(id).value.trim().replace(',', '.'); return v === '' ? NaN : Number(v); };
     const miles = (n) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
@@ -222,7 +228,16 @@
       const dur = r.duracion.kg
         ? (r.duracion.porMes ? `${r.duracion.texto}: unos ${dec(r.duracion.kg[0])}-${dec(r.duracion.kg[1])} kg al mes` : `${r.duracion.texto}: entre ${dec(r.duracion.kg[0])} y ${dec(r.duracion.kg[1])} kg menos a un ritmo sano`)
         : r.duracion.texto;
-      const fraseWa = `Hola Héctor 👋 He hecho el test de fase y me sale: ${t.corto}. ¿Cómo lo harías conmigo?`;
+      const pauta = {
+        fase_resultado: t.titulo,
+        fase_kcal: `${kcal}. Tu mantenimiento ronda las ${miles(r.mantenimiento)} kcal`,
+        fase_proteina: `${r.proteinaG[0]}-${r.proteinaG[1]} g (entre ${dec(r.proteina[0])} y ${dec(r.proteina[1])} g por kilo)`,
+        fase_pasos: miles(r.pasos),
+        fase_duracion: r.duracion.semanas ? `${r.duracion.semanas} semanas. ${dur}` : dur,
+        fase_cuando_cambiar: r.salida.texto,
+      };
+      const urlFormulario = `https://api.leadconnectorhq.com/widget/form/${FORM_ID}?${new URLSearchParams(pauta)}`;
+      const fraseWa =`Hola Héctor 👋 He hecho el test de fase y me sale: ${t.corto}. ¿Cómo lo harías conmigo?`;
       $('contenido').innerHTML = `
         <h2 class="fase-titulo">${t.titulo}</h2>
         <p class="fase-problema">${t.problema}</p>
@@ -232,15 +247,12 @@
           <div class="barra-ind-txt"><span>Definido</span><span>Medio</span><span>Toca bajar cintura</span></div>
         </div>
         ${r.ansiedad ? '<p class="aviso-ansiedad">Me dices que la comida te genera ansiedad o atracones. Por eso no te propongo nada agresivo: un déficit suave y con margen. Si te pasa a menudo, merece la pena que lo veas con un profesional.</p>' : ''}
-        <div class="bloque"><h3>Tu pauta para empezar hoy</h3>
-          <ul class="pauta">
-            <li><b>${kcal}</b>Tu punto de partida. Tu mantenimiento ronda las ${miles(r.mantenimiento)} kcal.</li>
-            <li><b>${r.proteinaG[0]}-${r.proteinaG[1]} g de proteína</b>Entre ${dec(r.proteina[0])} y ${dec(r.proteina[1])} g por kilo, repartida en tus comidas.</li>
-            <li><b>${miles(r.pasos)} pasos al día</b>Como mínimo, todos los días.</li>
-            <li><b>Entrenamiento con progresión real</b>Apunta cargas y busca una repetición más o un poco más de peso cada semana.</li>
-            <li><b>${r.duracion.semanas ? r.duracion.semanas + ' semanas' : 'Revisa cada 15 días'}</b>${dur}.</li>
-            <li><b>Cuándo cambiar</b>${r.salida.texto}</li>
-          </ul>
+        <div class="bloque caja-email"><h3>Te mando tu pauta completa por email</h3>
+          <p class="caja-email-txt">Tus calorías, tu proteína, tus pasos, cuántas semanas dura esta fase y cuándo cambiar a la siguiente.</p>
+          <iframe class="form-pauta" src="${urlFormulario}" title="Pide tu pauta por email" id="inline-${FORM_ID}"
+            data-layout="{'id':'INLINE'}" data-trigger-type="alwaysShow" data-activation-type="alwaysActivated"
+            data-deactivation-type="neverDeactivate" data-form-name="Test FASE · pauta por email"
+            data-height="560" data-layout-iframe-id="inline-${FORM_ID}" data-form-id="${FORM_ID}"></iframe>
         </div>
         <div class="bloque"><h3>Lo que te está costando</h3>
           <p class="coste">${DUDANDO[r.dudando]} Ese tiempo sin un criterio para entrar y salir de cada fase es lo que te frena, no tu genética.</p>
