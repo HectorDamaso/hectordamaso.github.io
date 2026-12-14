@@ -173,6 +173,8 @@
   }
   .error-linea { font-weight: 700; font-size: 18px; }
   .aviso-progresion { border-style: dashed; }
+  .form-plan { display: block; width: 100%; height: 440px; border: none; border-radius: 10px; background: #fff; margin: 4px 0 12px; }
+  .pie a { color: inherit; }
   .cierre { margin: 8px 0 16px; font-size: 18px; }
   .cierre b { color: #fff; }
   .acciones { display: grid; gap: 12px; margin: 6px 0 18px; }
@@ -206,7 +208,7 @@
     <p>Responde 10 preguntas y te digo cuál eres, por qué te pasa y cuál es tu primer paso para tener un físico <b>atlético</b>.</p>
     <div class="empuje"></div>
     <button class="boton" id="b-empezar" type="button">Empezar el test</button>
-    <p class="datos-portada">10 PREGUNTAS · SIN EMAIL · NO SE GUARDA NADA</p>
+    <p class="datos-portada">10 PREGUNTAS · RESULTADO AL MOMENTO</p>
   </section>
 
   <!-- TEST -->
@@ -232,19 +234,13 @@
       <p id="r-porque"></p>
     </div>
 
-    <div class="caja">
-      <h3>Tu primer <span class="serif rojo">paso</span></h3>
-      <ol class="pasos" id="r-pasos"></ol>
-    </div>
-
-    <div class="caja">
-      <h3>El error que tienes que <span class="serif rojo">dejar</span></h3>
-      <p class="error-linea" id="r-error"></p>
-    </div>
-
-    <div class="caja aviso-progresion" id="r-aviso" hidden>
-      <h3>Además, te falta <span class="serif rojo">progresión</span></h3>
-      <p>Sin apuntar cargas no sabes si avanzas. Elige un plan, apunta pesos y repeticiones, y busca mejorar un poco cada semana.</p>
+    <div class="caja caja-email">
+      <h3>Te mando tu plan completo <span class="serif rojo">por email</span></h3>
+      <p>Tus 3 primeros pasos, el error que tienes que dejar y por dónde empezar esta semana.</p>
+      <iframe class="form-plan" id="inline-QKj7uDsM8VEL5nYXUHLu" title="Pide tu plan por email"
+        data-layout="{'id':'INLINE'}" data-trigger-type="alwaysShow" data-activation-type="alwaysActivated"
+        data-deactivation-type="neverDeactivate" data-form-name="Test ATLETA · plan por email"
+        data-height="440" data-layout-iframe-id="inline-QKj7uDsM8VEL5nYXUHLu" data-form-id="QKj7uDsM8VEL5nYXUHLu"></iframe>
     </div>
 
     <p class="cierre" id="r-cierre"></p>
@@ -255,6 +251,7 @@
       <button class="boton secundario" id="b-repetir" type="button">Repetir el test</button>
     </div>
     <p class="pie">Este test es orientativo y no sustituye una valoración profesional.</p>
+    <p class="pie">Tus respuestas se calculan en tu móvil. Solo se guardan tu nombre, tu email y tu resultado si pides el plan por email. <a href="../privacidad/">Política de privacidad</a>.</p>
   </section>
 </div>
 
@@ -653,15 +650,27 @@
     actual = 0; mostrar("p-test"); pintarPregunta("adelante");
   });
 
+  var FORM_ID = "QKj7uDsM8VEL5nYXUHLu"; // formulario GHL «Test ATLETA · plan por email»
+  var NOMBRE_TEXTO = { A: "Gordiflaco", B: "Volumen mal hecho", C: "Flaco tras definir" };
+  var AVISO_PROGRESION = "Además, te falta progresión. Sin apuntar cargas no sabes si avanzas. Elige un plan, apunta pesos y repeticiones, y busca mejorar un poco cada semana.";
+
   function verResultado() {
     ultimo = calcular(respuestas);
     var P = PERFILES[ultimo.perfil];
     $("r-nombre").innerHTML = P.nombreWeb;
     $("r-frase").textContent = P.frase;
     $("r-porque").textContent = P.porque;
-    $("r-pasos").innerHTML = P.pasos.map(function (p, i) { return "<li><b>" + (i + 1) + "</b><span>" + p + "</span></li>"; }).join("");
-    $("r-error").textContent = P.error;
-    $("r-aviso").hidden = !ultimo.avisoProgresion;
+    // El plan completo (pasos, error y aviso) va por email: se pasa al formulario de GHL como campos ocultos.
+    var datosPlan = {
+      atleta_perfil: NOMBRE_TEXTO[ultimo.perfil],
+      atleta_clave: P.clave,
+      atleta_paso1: P.pasos[0],
+      atleta_paso2: P.pasos[1],
+      atleta_paso3: P.pasos[2],
+      atleta_error: P.error,
+      atleta_aviso: ultimo.avisoProgresion ? AVISO_PROGRESION : ""
+    };
+    $("inline-" + FORM_ID).src = "https://api.leadconnectorhq.com/widget/form/" + FORM_ID + "?" + new URLSearchParams(datosPlan).toString();
     $("r-cierre").innerHTML = "Escríbeme <b>ATLETA + " + P.clave + "</b> por Instagram y te digo cómo lo haría contigo.";
     $("estado-imagen").textContent = "";
     document.body.setAttribute("data-perfil", ultimo.perfil);
@@ -704,5 +713,6 @@
   }
 })();
 </script>
+<script src="https://link.msgsndr.com/js/form_embed.js"></script>
 </body>
 </html>
